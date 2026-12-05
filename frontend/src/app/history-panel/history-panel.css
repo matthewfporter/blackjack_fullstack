@@ -73,6 +73,16 @@ time {
 .loss { background: var(--loss-bg); color: var(--loss); }
 .push { background: var(--surface-2); color: var(--muted); }
 
+.split-tag {
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .delta { font-weight: 700; }
 .up { color: var(--win); }
 .down { color: var(--loss); }

@@ -28,7 +28,9 @@
       @if (error()) {
         <p class="message error" role="alert">{{ error() }}</p>
       } @else if (resultMessage(); as msg) {
-        <p [class]="'message result ' + game()!.outcome!.toLowerCase()">{{ msg }}</p>
+        <p [class]="'message result ' + resultClass()">{{ msg }}</p>
+      } @else if (inProgress() && isSplit() && activeHand() !== null) {
+        <p class="message">Playing hand {{ activeHand()! + 1 }} of {{ hands().length }}. Hit or stand?</p>
       } @else if (inProgress()) {
         <p class="message">Bet {{ game()?.bet }}. Hit or stand?</p>
       } @else {
@@ -37,20 +39,52 @@
     </div>
 
     <div class="seat">
-      <div class="seat-head">
-        <h2>You</h2>
-        @if (game(); as g) {
-          <span class="score" data-testid="player-score">{{ g.playerScore }}</span>
-        }
-      </div>
-      <div class="cards">
-        @for (code of game()?.playerCards ?? []; track $index) {
-          <app-playing-card [code]="code" />
-        } @empty {
-          <div class="placeholder"></div>
-          <div class="placeholder"></div>
-        }
-      </div>
+      @if (isSplit()) {
+        <div class="seat-head">
+          <h2>You</h2>
+        </div>
+        <div class="split-hands">
+          @for (hand of hands(); track $index; let i = $index) {
+            <div
+              class="hand"
+              data-testid="player-hand"
+              [class.active]="activeHand() === i"
+              [attr.aria-current]="activeHand() === i ? 'true' : null"
+            >
+              <div class="seat-head">
+                <h3>Hand {{ i + 1 }}</h3>
+                <span class="score" data-testid="hand-score">{{ hand.score }}</span>
+                <span class="muted-light">Bet {{ hand.bet }}</span>
+                @if (hand.outcome) {
+                  <span [class]="'hand-result ' + hand.outcome.toLowerCase()" data-testid="hand-result">
+                    {{ handResult(hand) }}{{ hand.delta ? ' ' + signed(hand.delta) : '' }}
+                  </span>
+                }
+              </div>
+              <div class="cards">
+                @for (code of hand.cards; track $index) {
+                  <app-playing-card [code]="code" />
+                }
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="seat-head">
+          <h2>You</h2>
+          @if (hands()[0]; as hand) {
+            <span class="score" data-testid="player-score">{{ hand.score }}</span>
+          }
+        </div>
+        <div class="cards">
+          @for (code of hands()[0]?.cards ?? []; track $index) {
+            <app-playing-card [code]="code" />
+          } @empty {
+            <div class="placeholder"></div>
+            <div class="placeholder"></div>
+          }
+        </div>
+      }
     </div>
 
     <div class="controls">
@@ -74,6 +108,7 @@
         <button type="button" class="btn" (click)="stand()" [disabled]="!inProgress() || busy()">
           Stand
         </button>
+        <button type="button" class="btn" (click)="split()" [disabled]="!canSplit()">Split</button>
         <button type="button" class="btn primary" (click)="newHand()" [disabled]="inProgress() || busy()">
           New Hand
         </button>

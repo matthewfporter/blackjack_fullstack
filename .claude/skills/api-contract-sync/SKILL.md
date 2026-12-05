@@ -13,6 +13,7 @@ The backend defines the contract; the frontend mirrors it exactly. Backend side 
 |---|---|
 | `api/GameController` paths + methods | `game-api.ts` `GameApi` methods |
 | `game/GameView` record (+ nested `Status`) | `game.models.ts` `GameView`, `GameStatus` |
+| `game/PlayerHandView` record (`GameView.playerHands[]`) | `game.models.ts` `PlayerHandView` |
 | `api/HistoryEntry` record | `game.models.ts` `HistoryEntry` |
 | `game/Outcome` enum | `game.models.ts` `Outcome` union |
 | `api/StartRequest` (`bet`, default 10, `@Positive @Max(1_000_000)`) | `GameApi.start(bet)` body `{ bet }` |
@@ -24,10 +25,16 @@ The backend defines the contract; the frontend mirrors it exactly. Backend side 
 - Java enum → TS string-literal union with identical names.
 - `Instant` → ISO-8601 `string` (don't type it as `Date`).
 - `List<T>` → `T[]`. Field names are identical (Jackson default camelCase).
-- Fields that are null while `IN_PROGRESS` (`outcome`, `delta`) must be `| null` in TS.
+- Fields that are null while `IN_PROGRESS` (`outcome`, `delta`, `playerHands[].outcome`, `playerHands[].delta`) must be `| null` in TS. `activeHand` is null when `FINISHED`. `GameView.outcome` is also null for finished split rounds.
+
+### Split fields (`GameView`)
+- `canSplit: boolean` (false when finished); `activeHand: number | null` (0-based).
+- `playerHands: { cards: string[]; score: number; bet: number; outcome: Outcome | null; delta: number | null }[]` — always present, 1 entry normally, 2 after a split.
+- `playerCards`/`playerScore` = active hand while in progress, first hand when finished; `bet` = original per-hand bet; `delta` = net across all hands.
+- `HistoryEntry.splitHand: number | null` (1 or 2 for split hands).
 
 ## Required layout (from CLAUDE.md)
-- All endpoints under `/api/game/**`: `POST /start`, `POST /hit`, `POST /stand`, `GET /history` (past results/scores). Do not introduce `/api/history`.
+- All endpoints under `/api/game/**`: `POST /start`, `POST /hit`, `POST /stand`, `POST /split` (no body), `GET /history` (past results/scores). Do not introduce `/api/history`.
 - Frontend calls relative `/api/...` URLs; `ng serve` proxies `/api` to `http://localhost:8081` via `frontend/proxy.conf.json` (wired as `serve.options.proxyConfig` in `angular.json`). `GAME_API_URL` defaults to `/api/game`.
 
 ### Known drift to resolve (verify before relying on this list)

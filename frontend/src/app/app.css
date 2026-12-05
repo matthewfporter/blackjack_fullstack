@@ -74,6 +74,49 @@ h1 {
   border-radius: calc(var(--card-w) * 0.08);
 }
 
+.split-hands {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.hand {
+  padding: 0.6rem;
+  border: 2px solid transparent;
+  border-radius: 0.75rem;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.hand.active {
+  border-color: var(--gold);
+  background: rgb(0 0 0 / 0.18);
+}
+
+.hand .seat-head h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.muted-light {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.hand-result {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.3);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.hand-result.win,
+.hand-result.blackjack { background: var(--gold); color: #1d1d1f; }
+.hand-result.loss { background: #8e1b1b; }
+
 .status {
   min-height: 2.5rem;
   text-align: center;

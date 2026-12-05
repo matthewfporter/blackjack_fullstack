@@ -37,6 +37,12 @@ public class GameController {
 		return game.stand();
 	}
 
+	/** Splits an initial pair into two hands. 409 if no hand is in progress or it can't be split. */
+	@PostMapping("/split")
+	public GameView split() {
+		return game.split();
+	}
+
 	/** Completed hands, most recent first. */
 	@GetMapping("/history")
 	public List<HistoryEntry> history() {

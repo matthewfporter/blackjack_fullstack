@@ -28,7 +28,12 @@
       <span class="delta" [class.up]="e.delta > 0" [class.down]="e.delta < 0">
         {{ e.delta > 0 ? '+' : '' }}{{ e.delta }}
       </span>
-      <span class="scores">{{ e.playerScore }} vs {{ e.dealerScore }}</span>
+      <span class="scores">
+        {{ e.playerScore }} vs {{ e.dealerScore }}
+        @if (e.splitHand) {
+          <span class="split-tag" data-testid="split-tag">Split {{ e.splitHand }}/2</span>
+        }
+      </span>
       <span class="hands muted">
         You {{ formatHand(e.playerHand) }} · Dealer {{ formatHand(e.dealerHand) }}
       </span>
