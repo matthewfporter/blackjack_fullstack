@@ -14,10 +14,12 @@ public record HistoryEntry(
 		int bet,
 		int delta,
 		int balance,
-		Instant playedAt) {
+		Instant playedAt,
+		Integer splitHand) {
 
 	static HistoryEntry from(GameRecord r) {
 		return new HistoryEntry(r.getId(), r.getPlayerHand(), r.getPlayerScore(), r.getDealerHand(),
-				r.getDealerScore(), r.getOutcome(), r.getBet(), r.getDelta(), r.getBalance(), r.getPlayedAt());
+				r.getDealerScore(), r.getOutcome(), r.getBet(), r.getDelta(), r.getBalance(), r.getPlayedAt(),
+				r.getSplitHand());
 	}
 }

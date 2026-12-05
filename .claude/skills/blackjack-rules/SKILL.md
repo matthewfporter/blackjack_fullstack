@@ -5,7 +5,7 @@ description: The authoritative blackjack rules this project implements (dealing 
 
 # Blackjack rules (project source of truth)
 
-All rules live in the **backend** (`backend/src/main/java/com/blackjack/game/`). The frontend never computes any of them; it only renders `GameView` and sends `start`/`hit`/`stand`. Owner: `spring-backend-dev`.
+All rules live in the **backend** (`backend/src/main/java/com/blackjack/game/`). The frontend never computes any of them; it only renders `GameView` and sends `start`/`hit`/`stand`/`split`. Owner: `spring-backend-dev`.
 
 ## Current rules
 
@@ -17,17 +17,24 @@ All rules live in the **backend** (`backend/src/main/java/com/blackjack/game/`).
 | One ace upgrades to 11 if total stays ≤ 21 ("soft") | `Hand.score()`, `Hand.isSoft()` |
 | Natural = exactly two cards totalling 21 | `Hand.isBlackjack()` |
 | Naturals settle immediately: both → PUSH, player → BLACKJACK, dealer → LOSS | `BlackjackRound` constructor |
-| Player bust → LOSS immediately | `BlackjackRound.hit()` |
-| Player reaching exactly 21 auto-stands | `BlackjackRound.hit()` |
-| Dealer hits ≤ 16, **stands on all 17s including soft 17** (S17) | `BlackjackRound.stand()`, `DEALER_STANDS_ON = 17` |
-| Dealer bust or higher player total → WIN; lower → LOSS; equal → PUSH | `BlackjackRound.stand()` |
+| Player bust → LOSS immediately (moves to the next hand, if any) | `BlackjackRound.hit()` |
+| Player reaching exactly 21 auto-stands (moves to the next hand, if any) | `BlackjackRound.hit()`, `advance()` |
+| **Split**: only the initial two-card hand, in progress, both cards same `Rank.value()` (8-8, K-K, 10-K, J-Q, A-A); never offered after a natural settled | `BlackjackRound.canSplit()`, `split()` (else `GameStateException`) |
+| Split deals hand 1's second card, then hand 2's; each hand carries the original bet; no re-splitting | `BlackjackRound.split()`, `PlayerHand` |
+| Split hands played in order (hand 1 then hand 2); a split hand dealt 21 auto-advances | `BlackjackRound.advance()` |
+| Split aces get exactly one card each and auto-stand; round settles in the split response | `BlackjackRound.split()` |
+| Two-card 21 on a split hand is **not** blackjack: pays 1:1 (WIN) | `BlackjackRound.finishRound()` |
+| Dealer plays once after all hands are done; draws nothing if every hand busted | `BlackjackRound.finishRound()` |
+| Dealer hits ≤ 16, **stands on all 17s including soft 17** (S17) | `BlackjackRound.finishRound()`, `DEALER_STANDS_ON = 17` |
+| Per hand: bust → LOSS; dealer bust or higher total → WIN; lower → LOSS; equal → PUSH | `BlackjackRound.finishRound()` |
 | Payouts: WIN +bet, LOSS −bet, PUSH 0, BLACKJACK +bet·3/2 (**integer, rounds down for odd bets**) | `Outcome.delta(int)` |
-| Bet must be positive; API default 10, max 1,000,000 | `BlackjackRound`, `StartRequest` |
+| Bet must be positive; API default 10, max 1,000,000. Split adds a second equal bet; no balance check (balance may go negative) | `BlackjackRound`, `StartRequest` |
 | Starting balance 1000 (`blackjack.starting-balance`); balance = latest `GameRecord.balance` | `GameService` |
 | One hand at a time; acting on a finished/missing hand → `GameStateException` → HTTP 409 | `GameService`, `ApiExceptionHandler` |
-| While in progress, dealer's hole card is `"??"` and `dealerScore` counts only the up card | `GameView.of` |
+| While in progress (including during a split), dealer's hole card is `"??"` and `dealerScore` counts only the up card | `GameView.of` |
+| Round net = sum of per-hand deltas; one `GameRecord` per hand | `BlackjackRound.totalDelta()`, `GameService` |
 
-**Not implemented:** double down, split, insurance, surrender, dealer peek nuances, multi-deck shoe. Treat any of these as a new feature requiring the checklist below.
+**Not implemented:** double down, re-splitting, insurance, surrender, dealer peek nuances, multi-deck shoe. Treat any of these as a new feature requiring the checklist below.
 
 ## Checklist: changing a rule
 - [ ] Confirm the desired rule with the user if it's ambiguous (e.g., H17 vs S17, 6:5 vs 3:2, rounding of odd-bet payouts).

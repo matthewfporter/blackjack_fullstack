@@ -26,6 +26,10 @@ export class GameApi {
     return this.http.post<GameView>(`${this.baseUrl}/stand`, null);
   }
 
+  split(): Observable<GameView> {
+    return this.http.post<GameView>(`${this.baseUrl}/split`, null);
+  }
+
   history(): Observable<HistoryEntry[]> {
     return this.http.get<HistoryEntry[]>(`${this.baseUrl}/history`);
   }

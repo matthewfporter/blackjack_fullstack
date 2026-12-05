@@ -18,7 +18,7 @@ PGPASSWORD=postgres psql -h localhost -p 5432 -U blackjack_admin -d blackjack
 These credentials live only in `backend/src/main/resources/application.yml` and CLAUDE.md. Never copy them into new files or any shared/deployed config.
 
 ## Schema (managed by Hibernate, `ddl-auto: update`)
-Entity `com.blackjack.history.GameRecord` → table `game_record`, one row per **completed** hand:
+Entity `com.blackjack.history.GameRecord` → table `game_record`, one row per **completed player hand** (a split round writes two rows, hand 1 then hand 2, sharing the dealer hand):
 
 | Column | Type (expected) | Notes |
 |---|---|---|
@@ -28,8 +28,9 @@ Entity `com.blackjack.history.GameRecord` → table `game_record`, one row per *
 | `outcome` | `varchar(16)` not null | `Outcome` enum as STRING: WIN/LOSS/PUSH/BLACKJACK |
 | `bet`, `delta`, `balance` | `integer` not null | `balance` = balance **after** this hand |
 | `played_at` | `timestamp(6) with time zone` not null | from `Instant` |
+| `split_hand` | `integer` nullable | 1 or 2 for split-round hands, null otherwise (added via `ddl-auto: update`) |
 
-**Invariants:** the current balance is `balance` of the row with the highest `id` (else 1000, `blackjack.starting-balance`); `delta = Outcome.delta(bet)`; each row's `balance` = previous row's `balance` + `delta`. In-progress hands are kept in memory only, never persisted.
+**Invariants:** the current balance is `balance` of the row with the highest `id` (else 1000, `blackjack.starting-balance`); `delta = Outcome.delta(bet)`; each row's `balance` = previous row's `balance` + `delta` (split rows chain too: row 1 carries the balance after hand 1, row 2 after both). In-progress hands are kept in memory only, never persisted.
 
 Always verify against the live DB (`\d+ game_record`) before asserting the schema; update this table if it drifted.
 

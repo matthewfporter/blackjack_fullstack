@@ -50,12 +50,20 @@ public class GameRecord {
 	@Column(nullable = false)
 	private Instant playedAt;
 
+	/** 1 or 2 for the hands of a split round, null for an unsplit round. */
+	private Integer splitHand;
+
 	protected GameRecord() {
 		// for JPA
 	}
 
 	public GameRecord(String playerHand, int playerScore, String dealerHand, int dealerScore,
 			Outcome outcome, int bet, int delta, int balance, Instant playedAt) {
+		this(playerHand, playerScore, dealerHand, dealerScore, outcome, bet, delta, balance, playedAt, null);
+	}
+
+	public GameRecord(String playerHand, int playerScore, String dealerHand, int dealerScore,
+			Outcome outcome, int bet, int delta, int balance, Instant playedAt, Integer splitHand) {
 		this.playerHand = playerHand;
 		this.playerScore = playerScore;
 		this.dealerHand = dealerHand;
@@ -65,6 +73,7 @@ public class GameRecord {
 		this.delta = delta;
 		this.balance = balance;
 		this.playedAt = playedAt;
+		this.splitHand = splitHand;
 	}
 
 	public Long getId() { return id; }
@@ -77,4 +86,5 @@ public class GameRecord {
 	public int getDelta() { return delta; }
 	public int getBalance() { return balance; }
 	public Instant getPlayedAt() { return playedAt; }
+	public Integer getSplitHand() { return splitHand; }
 }
