@@ -1,0 +1,5 @@
+@if (card(); as c) {
+  <span class="corner top" aria-hidden="true">{{ c.rank }}<br />{{ c.suit.symbol }}</span>
+  <span class="pip" aria-hidden="true">{{ c.suit.symbol }}</span>
+  <span class="corner bottom" aria-hidden="true">{{ c.rank }}<br />{{ c.suit.symbol }}</span>
+}

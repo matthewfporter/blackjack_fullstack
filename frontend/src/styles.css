@@ -1,0 +1,126 @@
+:root {
+  --bg: #f4f5f2;
+  --surface: #ffffff;
+  --surface-2: #eceee9;
+  --border: #dcdfd8;
+  --text: #1d1f1c;
+  --muted: #646a62;
+  --accent: #135c36;
+  --win: #1d7a3f;
+  --win-bg: #dcf1e2;
+  --loss: #b42323;
+  --loss-bg: #f8dede;
+  --gold: #e9b949;
+  --gold-bg: #fbefcf;
+  --card-w: clamp(4rem, 11vw, 6.5rem);
+
+  color-scheme: light;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121411;
+    --surface: #1b1e1a;
+    --surface-2: #262a25;
+    --border: #30352f;
+    --text: #e8ebe6;
+    --muted: #9aa197;
+    --win: #6fd394;
+    --win-bg: #1d3a27;
+    --loss: #f08080;
+    --loss-bg: #3d1f1f;
+    --gold-bg: #3b3220;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--loss);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.btn {
+  min-width: 6rem;
+  padding: 0.65rem 1.2rem;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  border-radius: 0.6rem;
+  background: rgb(0 0 0 / 0.25);
+  color: #fff;
+  font-weight: 700;
+}
+
+.btn:not(:disabled):hover {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.btn.primary {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #1d1d1f;
+}
+
+.btn.primary:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.chip {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 3px dashed rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  background: #7a1f1f;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.chip.selected {
+  border-style: solid;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgb(233 185 73 / 0.4);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  .link {
+    color: var(--gold);
+  }
+}

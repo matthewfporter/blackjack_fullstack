@@ -1,0 +1,42 @@
+<header class="panel-head">
+  <h2>Score History</h2>
+  <button type="button" class="link" (click)="refresh.emit()" [disabled]="loading()">
+    {{ loading() ? 'Loading…' : 'Refresh' }}
+  </button>
+</header>
+
+<div class="balance">
+  <span class="muted">Balance</span>
+  <strong data-testid="balance">{{ balance() ?? '—' }}</strong>
+</div>
+
+@if (entries().length) {
+  <p class="tally muted">
+    {{ tally().wins }} W · {{ tally().losses }} L · {{ tally().pushes }} P
+    <span>({{ entries().length }} hands)</span>
+  </p>
+}
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<ol class="entries">
+  @for (e of entries(); track e.id) {
+    <li class="entry">
+      <span [class]="'badge ' + e.outcome.toLowerCase()">{{ labels[e.outcome] }}</span>
+      <span class="delta" [class.up]="e.delta > 0" [class.down]="e.delta < 0">
+        {{ e.delta > 0 ? '+' : '' }}{{ e.delta }}
+      </span>
+      <span class="scores">{{ e.playerScore }} vs {{ e.dealerScore }}</span>
+      <span class="hands muted">
+        You {{ formatHand(e.playerHand) }} · Dealer {{ formatHand(e.dealerHand) }}
+      </span>
+      <time class="muted" [attr.datetime]="e.playedAt">{{ e.playedAt | date: 'MMM d, h:mm a' }}</time>
+    </li>
+  } @empty {
+    @if (!loading() && !error()) {
+      <li class="empty muted">No hands played yet.</li>
+    }
+  }
+</ol>

@@ -1,0 +1,93 @@
+<header class="topbar">
+  <h1>Blackjack</h1>
+  <span class="muted">Balance <strong>{{ balance() ?? '—' }}</strong></span>
+</header>
+
+<main class="layout">
+  <section class="table" aria-label="Blackjack table">
+    <div class="seat">
+      <div class="seat-head">
+        <h2>Dealer</h2>
+        @if (game(); as g) {
+          <span class="score" data-testid="dealer-score">
+            {{ g.status === 'IN_PROGRESS' ? 'Shows ' + g.dealerScore : g.dealerScore }}
+          </span>
+        }
+      </div>
+      <div class="cards">
+        @for (code of game()?.dealerCards ?? []; track $index) {
+          <app-playing-card [code]="code" />
+        } @empty {
+          <div class="placeholder"></div>
+          <div class="placeholder"></div>
+        }
+      </div>
+    </div>
+
+    <div class="status" aria-live="polite">
+      @if (error()) {
+        <p class="message error" role="alert">{{ error() }}</p>
+      } @else if (resultMessage(); as msg) {
+        <p [class]="'message result ' + game()!.outcome!.toLowerCase()">{{ msg }}</p>
+      } @else if (inProgress()) {
+        <p class="message">Bet {{ game()?.bet }}. Hit or stand?</p>
+      } @else {
+        <p class="message">Choose a bet and deal a new hand.</p>
+      }
+    </div>
+
+    <div class="seat">
+      <div class="seat-head">
+        <h2>You</h2>
+        @if (game(); as g) {
+          <span class="score" data-testid="player-score">{{ g.playerScore }}</span>
+        }
+      </div>
+      <div class="cards">
+        @for (code of game()?.playerCards ?? []; track $index) {
+          <app-playing-card [code]="code" />
+        } @empty {
+          <div class="placeholder"></div>
+          <div class="placeholder"></div>
+        }
+      </div>
+    </div>
+
+    <div class="controls">
+      <fieldset class="bets" [disabled]="inProgress() || busy()">
+        <legend>Bet</legend>
+        @for (amount of betOptions; track amount) {
+          <button
+            type="button"
+            class="chip"
+            [class.selected]="bet() === amount"
+            [attr.aria-pressed]="bet() === amount"
+            (click)="bet.set(amount)"
+          >
+            {{ amount }}
+          </button>
+        }
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" class="btn" (click)="hit()" [disabled]="!inProgress() || busy()">Hit</button>
+        <button type="button" class="btn" (click)="stand()" [disabled]="!inProgress() || busy()">
+          Stand
+        </button>
+        <button type="button" class="btn primary" (click)="newHand()" [disabled]="inProgress() || busy()">
+          New Hand
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="history">
+    <app-history-panel
+      [entries]="history()"
+      [balance]="balance()"
+      [loading]="historyLoading()"
+      [error]="historyError()"
+      (refresh)="loadHistory()"
+    />
+  </aside>
+</main>
